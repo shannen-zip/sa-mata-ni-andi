@@ -7,7 +7,7 @@
      feels   something happens to the picture itself, or to Andi's body */
 
 const SN={k:null,done:false,cues:[],i:-1,t:0,veil:0,hole:[800,450,300,200],spot:null,solo:null,scents:[],rings:[],pops:[],hx:0,hy:0,spans:[]};
-const FX={heart:0,prick:0,startle:0,tangle:0,grip:0,cheek:0,heat:0,sweat:0,press:0,feet:0,joy:0,quest:0,wind:0,ears:0,route:0,story:0,stare:0,glare:0,shine:0,colors:0,aside:0};
+const FX={heart:0,prick:0,startle:0,tangle:0,grip:0,cheek:0,heat:0,sweat:0,press:0,feet:0,cover:0,joy:0,quest:0,wind:0,ears:0,route:0,story:0,stare:0,glare:0,shine:0,colors:0,aside:0};
 const fx=(k,to=1,ms=700)=>tw(FX,k,to,ms);
 const goal=(o,k)=>{const t=tweens.find(t=>t.o===o&&t.k===k);return t?t.to:o[k]};
 /* place something at a share of the visible width, so it is also on screen on a phone */

@@ -8,6 +8,8 @@ function bagArt(seed){R=rng(seed);const b=new Bd(),X=-190,Y=-450;
  for(let y=622;y<960;y+=26)for(let x=34;x<310;x+=24){if(y>690&&y<752)continue;const j=(R()-.5)*3,p=x+X+j,q=y+Y;b.add(dLine([[p-5,q-5],[p+5,q+5]],.3)+dLine([[p+5,q-5],[p-5,q+5]],.3),'none',{sw:1.2,so:.55})}return b}
 /* one of Andi's hands, held over an ear at the edge of the picture */
 function earArt(seed,right){const b=new Bd(),X=v=>right?1600-v:v,q=limbHand(b,[X(40),1050],[X(160),850],[X(136),610],104,78,'open',{spread:.035,k:1.28,flip:right?-1:1,turn:right?-.04:.04}).q;b.add(cuffD(q,106,120,90),MUST,{sw:2.6});return b}
+/* the same on a phone: pressed to the side of the head, large and close, half past the edge of the narrow picture */
+function earArtN(right){const b=new Bd(),X=v=>right?1600-v:v,q=limbHand(b,[X(216),1180],[X(204),940],[X(66),700],134,116,'open',{spread:.02,k:2.05,flip:right?-1:1,turn:right?-.45:.45}).q;b.add(cuffD(q,138,120,90),MUST,{sw:2.6});return b}
 /* w = distance between the two outer edges, top = how high the band goes */
 const PHN=800;
 function phonesArt(w=1600,top=-40){R=rng(77);const b=new Bd(),s=130*w/1600;b.add(dSmooth([[70,520],[70+s,top+130],[w/2,top],[w-70-s,top+130],[w-70,520],[w-110,530],[w-110-s,top+180],[w/2,top+60],[110+s,top+180],[110,530]],true),INDIGO,{sw:2.6});
