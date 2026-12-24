@@ -63,16 +63,21 @@ function earShot(c,e){const k=3.35,t=HW(S.gt),q=eio(clamp(e,0,1)),up=q*20,sway=M
  body(corners([[-150,196-up],[150,196-up],[176,480],[-176,480]]),MUST);
  body(corners([[-38,140],[38,140],[38,204],[-38,204]]),SKIN_A);body(E(0,0,191,181),SKIN_A);
  for(const m of[-1,1]){c.fillStyle='#EC8F7B';c.globalAlpha=.72;c.beginPath();c.ellipse(m*104,92,33,20,0,0,6.3);c.fill()}c.globalAlpha=1;
- body(corners(kurotPts(KHAIR,k)),INK,9);
+ body(dSmooth(kurotPts(KHAIR,k),true),INK,9);
  for(const m of[-1,1]){line(c,9,INK);c.stroke(new Path2D(dSmooth([[m*67-23,24],[m*67-9,34],[m*67+9,34],[m*67+23,24]],false)));line(c,8,INK);c.stroke(new Path2D(dSmooth([[m*94,-12],[m*68,-20],[m*42,-32]],false)))}
  line(c,9.5,INK);c.stroke(new Path2D(dSmooth([[-30,124],[-12,110],[8,122],[28,112]],false)));
- /* arms: elbows out, palms on the ears */
- for(const m of[-1,1]){const b=new Bd(),A=[m*196,252-up],H=[lerp(m*330,m*236,q),lerp(420,118,q)],W=[lerp(m*300,m*384,q),lerp(330,306,q)];
-  const o=limbHand(b,A,W,H,92,74,'cup',{k:1.36,flip:m>0?-1:1,turn:m*lerp(0,.42,q),sw:5});b.draw(c);body(E(m*160,250-up,66,70),MUST)}
+ /* arms: elbows out, hands flat over the ears */
+ for(const m of[-1,1]){const b=new Bd(),A=[m*196,252-up],H=[m*lerp(330,232,q),lerp(420,84,q)],W=[m*lerp(300,386,q),lerp(330,268,q)],w=armPts(A,W,H).pop();
+  limbHand(b,A,W,H,84,66,'ear',{k:1.2,flip:m>0?-1:1,turn:m*lerp(0,-.3,q)-(Math.atan2(w[3],w[2])+Math.PI/2)*q,sw:5});b.draw(c);body(E(m*160,250-up,66,70),MUST)}
  c.restore()}
-/* On a phone the close-up sits between Andi's two hands, just above the caption. A wide screen shows the whole hands, so it needs none. */
-function drawEarShot(c,a){if(a<.01||!thinView())return;const ry=158,rx=186;if(goal(FX,'cover')>0){const p=$('cap').getBoundingClientRect();S.coverY=Math.min(560,(p.height?S.top+p.top*S.unit:1e4)-ry-30)}
- inset(c,at(.5),S.coverY,rx,ry,a,c=>{const k=ry/292;c.scale(k,k);c.translate(0,14);earShot(c,clamp(a*1.8-.8,0,1))})}
+/* On a phone the picture is too narrow for two raised hands, so this close-up shows them instead, just above the caption.
+   It follows S.ear: the picture opens, then the hands go up. It makes room for the headphones.
+   It sits under the face of whoever is in front of Andi, smaller when the caption is tall. */
+function drawEarShot(c,mx,my,hx,hy){const a=thinView()&&!S.phones?clamp(S.ear/.3,0,1)*(1-clamp(S.ph*4,0,1)):0;if(a<.01){S.earBox=null;return}
+ const t=S.set==='tindahan'?titaAt():null,p=$('cap').getBoundingClientRect(),low=p.height?S.top+p.top*S.unit-30:748,
+  chin=t?t.y+300*t.k+hy:mx>VIS[0]-150&&mx<VIS[1]+150?my+183:-1e4,ry=clamp((low-chin-22)/2,96,158),to=[Math.min(718,low)-ry,ry];
+ S.earBox=S.earBox?S.earBox.map((v,i)=>lerp(v,to[i],.15)):to;const[y,r]=S.earBox;
+ inset(c,t?t.x+hx:at(.5),y,r*1.18,r,a,c=>{const k=r/292;c.scale(k,k);c.translate(0,14);earShot(c,clamp((S.ear-.3)/.4,0,1))})}
 /* where the close-up sits: beside Tita Baby on a wide screen, under her face on a phone */
 function pinchBox(low){if(S.tall)return low?[at(.5),716,280,236]:[at(.5),372,232,196];const x0=884,x1=VIS[1]-26,rx=Math.min(350,(x1-x0)/2);return[x1-rx-Math.max(0,(x1-x0-2*rx)*.4),low?410:372,rx,Math.min(278,rx*.86)*(low?1:.92)]}
 function drawPinch(c,a,low){if(a<.01)return;const[x,y,rx,ry]=pinchBox(low);inset(c,x,y,rx,ry,a,c=>{const k=ry/278;c.scale(k,k);c.translate(rx/k>300?62:46,-4);pinchShot(c,S.ku)})}

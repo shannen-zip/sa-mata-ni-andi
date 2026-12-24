@@ -108,11 +108,11 @@ function drawWords(c,hx,hy){c.textAlign='center';c.textBaseline='middle';c.lineJ
 const sc=$('scene'),sx=sc.getContext('2d'),glc=$('gl');
 const SKY={x0:-480,y0:-560,w:2560,h:1100},OPC={x0:-30,y0:-40,w:1660,h:990};
 let W=1,H=1,DPR=1,K=1,QF=1,skyC,openC;
-let ART,BAG,EARL,EARR,EARLN,EARRN,MOM,MOMX,TFACE,WAVE,LEAVES,PHONES,PHONESN,JFRONT,JSIDE,TRIKE,SKYB,OPENB;
+let ART,BAG,EARL,EARR,MOM,MOMX,TFACE,WAVE,LEAVES,PHONES,PHONESN,JFRONT,JSIDE,TRIKE,SKYB,OPENB;
 function mkC(box){const C=document.createElement('canvas');C.width=Math.ceil(box.w*K);C.height=Math.ceil(box.h*K);return C}
 function toCache(C,box,b){const c=C.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,C.width,C.height);c.setTransform(K,0,0,K,-box.x0*K,-box.y0*K);b.draw(c)}
 function buildStatic(){buildSets();SKYB=skyBd();OPENB=openingBd();skyC=mkC(SKY);toCache(skyC,SKY,SKYB);openC=mkC(OPC);toCache(openC,OPC,OPENB)}
-function buildArtSets(){ART=opsBd(KIT.chars(5000));BAG=bagArt(301);EARL=earArt(401);EARR=earArt(403,1);EARLN=earArtN(0);EARRN=earArtN(1);MOM=momBd(611);MOMX=momBd(611,1);TFACE=titaFaceArt(711);WAVE=waveArt();LEAVES=leavesArt(971);
+function buildArtSets(){ART=opsBd(KIT.chars(5000));BAG=bagArt(301);EARL=earArt(401);EARR=earArt(403,1);MOM=momBd(611);MOMX=momBd(611,1);TFACE=titaFaceArt(711);WAVE=waveArt();LEAVES=leavesArt(971);
  buildStreet();buildWires();buildActs();JSIDE=keep(jeepBody,31);TRIKE=keep(b=>tricycle(b,0),77);
  buildSetArt();buildSenseArt();PHONES=phonesArt();PHONESN=phonesArt(PHN,-700);JFRONT=jeepFrontBd();$('art').setAttribute('viewBox','320 330 480 540');
  $('art').innerHTML=`<defs><pattern id="spolka" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M5 6q2.4-1.6 3.6.4t-1.8 3.1-1.8-3.5zM17.5 18.2q2.6-1.2 3.3.8t-2.1 2.6-1.2-3.4z" fill="${PAPER}"/></pattern><pattern id="shatchInk" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d="M0 1H7" stroke="${INK}" stroke-width="1.1" opacity=".5"/></pattern></defs><g class="breathe">${ART.svg()}</g>`}
@@ -185,18 +185,18 @@ function drawPOV(c){const lx=V.yaw,py=V.pitch,hx=-lx*330-S.lurch*40,hy=py*380,bo
  if(S.set)drawSetHands(c);
  if(S.toy>0)drawToy(c);
  if(S.ft>.01){const k=CARD();put(c,SA.ft[0],k.x,k.y,k.k,.012);if(near)drawCardArm(c,MX,MY)}
- if(S.ear>.02)drawEarHands(c);
+ if(S.ear>.02&&!thinView())drawEarHands(c);
  if(S.ph>0){c.save();c.globalAlpha=S.ph<.7?1:(1-S.ph)/.3;c.translate(0,lerp(S.tall?-1100:-720,0,eio(clamp(S.ph*1.5,0,1))));drawPhones(c);c.restore()}
  if(SN.live)drawSense(c,hx,hy);else drawPinch(c,FX.cheek,1);
  if(S.eyes>.01)drawLids(c);
- drawWords(c,hx,hy);drawEarShot(c,FX.cover)}
+ drawWords(c,hx,hy);drawEarShot(c,MX,MY,hx,hy)}
 
-/* Andi's hands over the ears stay at the edges of what the screen shows. On a phone they are smaller, above the caption. */
+/* a phone, or a tablet held upright */
 const thinView=()=>VIS[1]-VIS[0]<900;
-function drawEarHands(c){const w=VIS[1]-VIS[0],n=thinView(),k=clamp(w/1100,.74,1),out=(1-eio(clamp(S.ear,0,1)))*320,y=(1-k)*(S.tall?880:588);
- c.save();c.translate(VIS[0]-out,y);c.scale(k,k);(n?EARLN:EARL).draw(c);c.restore();
- c.save();c.translate(VIS[1]+out,y);c.scale(k,k);c.translate(-1600,0);(n?EARRN:EARR).draw(c);c.restore()}
-
+/* Andi's hands over the ears stay at the edges of what the screen shows. A phone gets drawEarShot instead. */
+function drawEarHands(c){const w=VIS[1]-VIS[0],k=clamp(w/1100,.74,1),out=(1-eio(clamp(S.ear,0,1)))*320,y=(1-k)*588;
+ c.save();c.translate(VIS[0]-out,y);c.scale(k,k);EARL.draw(c);c.restore();
+ c.save();c.translate(VIS[1]+out,y);c.scale(k,k);c.translate(-1600,0);EARR.draw(c);c.restore()}
 /* the headphones reach from one visible edge to the other; a phone gets a narrow, tall pair */
 function drawPhones(c){const w=VIS[1]-VIS[0],thin=thinView(),k=w/(thin?PHN:1600);c.translate(VIS[0],(1-k)*(S.tall?830:300));c.scale(k,k);(thin?PHONESN:PHONES).draw(c)}
 
