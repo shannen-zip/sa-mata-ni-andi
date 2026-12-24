@@ -8,8 +8,10 @@ function bagArt(seed){R=rng(seed);const b=new Bd(),X=-190,Y=-450;
  for(let y=622;y<960;y+=26)for(let x=34;x<310;x+=24){if(y>690&&y<752)continue;const j=(R()-.5)*3,p=x+X+j,q=y+Y;b.add(dLine([[p-5,q-5],[p+5,q+5]],.3)+dLine([[p+5,q-5],[p-5,q+5]],.3),'none',{sw:1.2,so:.55})}return b}
 /* one of Andi's hands, held over an ear at the edge of the picture */
 function earArt(seed,right){const b=new Bd(),X=v=>right?1600-v:v,q=limbHand(b,[X(40),1050],[X(160),850],[X(136),610],104,78,'open',{spread:.035,k:1.28,flip:right?-1:1,turn:right?-.04:.04}).q;b.add(cuffD(q,106,120,90),MUST,{sw:2.6});return b}
-function phonesArt(){R=rng(77);const b=new Bd();b.add(dSmooth([[70,520],[200,90],[800,-40],[1400,90],[1530,520],[1490,530],[1360,140],[800,20],[240,140],[110,530]],true),INDIGO,{sw:2.6});
- for(const[x,y,rot]of[[95,560,.1],[1505,555,-.08]]){b.add(dBlob(x,y,92,150,.06,10,rot),INDIGO,{sw:2.6});b.add(dBlob(x+(x<800?28:-28),y,52,110,.08,9,rot),PAPER,{sw:2})}return b}
+/* w = distance between the two outer edges, top = how high the band goes */
+const PHN=800;
+function phonesArt(w=1600,top=-40){R=rng(77);const b=new Bd(),s=130*w/1600;b.add(dSmooth([[70,520],[70+s,top+130],[w/2,top],[w-70-s,top+130],[w-70,520],[w-110,530],[w-110-s,top+180],[w/2,top+60],[110+s,top+180],[110,530]],true),INDIGO,{sw:2.6});
+ for(const[x,y,rot]of[[95,560,.1],[w-95,555,-.08]]){b.add(dBlob(x,y,92,150,.06,10,rot),INDIGO,{sw:2.6});b.add(dBlob(x+(x<w/2?28:-28),y,52,110,.08,9,rot),PAPER,{sw:2})}return b}
 function titaFaceArt(seed){R=rng(seed);const b=new Bd(),r=300;
  const sh=dSmooth([[-r*1.36,r*1.24],[-r*.5,r*.98],[r*.5,r*.98],[r*1.36,r*1.24],[r*1.5,r*1.9],[r*1.36,r*2.7],[r*1.42,r*3.8],[-r*1.42,r*3.8],[-r*1.36,r*2.7],[-r*1.5,r*1.9]],true);b.add(sh,PINK,{sw:2.6});b.add(sh,'url(#polka)',{sw:0,off:false});
  b.add(dLimb(0,r*.7,r*.6,r*.02,r*1.12,r*.68),SKIN_A,{sw:2.4});

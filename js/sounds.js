@@ -63,7 +63,8 @@ function mixSounds(dt){if(!ac)return;if(!SND.loading)loadSounds();
  if(want.roadwork&&amb!=='lakad'&&!S.chaos&&!(SN.k==='hears'&&!SN.done)){SND.truck-=dt;if(SND.truck<=0){SND.truck=15;SND.tv=once('truck',soft,.4)}}else{SND.truck=2.5;if(SND.tv){endVoice(SND.tv);SND.tv=null}}
  if(SND.shot){if(S.gt>SND.shotEnd)SND.shot=null;else{const q=S.canWalk?1:.4,k=SND.shot.k;if(SND.shot.q!==q){SND.shot.q=q;glide(SND.shot.g.gain,q*MIX[k].vol,.5)}}}
  streetCalls(dt)}
-function stopSounds(){if(!ac)return;for(const k of Object.keys(SND.on))level(k,0);endVoice(SND.shot);endVoice(SND.tv);SND.shot=SND.tv=null;SND.shotEnd=0;SND.next=1.2;SND.bag=[];SND.last='dog'}   // a dog barks by itself further on, so start with a vendor
+function stopSounds(){if(!ac)return;for(const k of Object.keys(SND.on))level(k,0);endVoice(SND.shot);endVoice(SND.tv);SND.shot=SND.tv=null;SND.shotEnd=0;SND.next=1.2;SND.last='dog';
+ SND.bag=Math.random()<.5?['taho','icecream']:['icecream','taho']}   // a rooster and a dog are heard by themselves at the start, so the vendors go first
 
 /* A passing vehicle. "ahead" is how far in front it is and "side" how far to the side, in metres. Pitch, loudness, tone and
    direction all follow from that: higher and brighter while it comes closer, dropping as it goes by. */
