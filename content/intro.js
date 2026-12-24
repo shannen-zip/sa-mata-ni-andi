@@ -10,7 +10,7 @@
 window.INTRO = {
   title: {
     name: 'Sa Mata ni Andi',
-    sub: 'Unawain ang autism sa isang Sabadong umaga.',
+    sub: 'Unawain ang autism.',
     lede: 'Isang interactive na kuwento para sa mga magulang at kaanak.',
     cue: 'Mag-scroll pababa',
     warning: '<b>Paalala:</b> may malalakas na tunog at gumagalaw na epekto sa bahaging interactive. Mas mainam kung naka-headphones.',
