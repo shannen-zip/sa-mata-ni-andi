@@ -61,7 +61,7 @@ function motor(){if(!ac)return;tone('sawtooth',85,ac.currentTime,.8,.04,150)}
 function tok(){if(!ac)return;const t=ac.currentTime;for(let i=0;i<3;i++)tone('square',240,t+i*.17,.05,.05)}
 function chirp(){if(!ac)return;const t=ac.currentTime;for(let i=0;i<3;i++)tone('sine',3100,t+i*.11,.07,.02,4300)}
 function squeak(){if(!ac)return;tone('sine',900,ac.currentTime,.16,.12,1600)}
-function rooster(){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';f.type='bandpass';f.frequency.value=1300;f.Q.value=2;
+function rooster(){if(!ac)return;if(once('tilaok',.7,.5)){SND.last='tilaok';return}const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';f.type='bandpass';f.frequency.value=1300;f.Q.value=2;
  [[0,520],[.15,820],[.3,650],[.45,900],[.9,560]].forEach(([d,v])=>o.frequency.linearRampToValueAtTime(v,t+d));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.05);g.gain.setValueAtTime(.06,t+.8);g.gain.linearRampToValueAtTime(0,t+.95);
  o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+1)}
 function mumble(kind,len,vol){if(!ac)return;const base=kind==='tita'?300:kind==='bata'?390:kind==='soft'?195:215,v=vol||(kind==='soft'?.05:.1),n=clamp(Math.round(len/4),3,22),t0=ac.currentTime+.02;
@@ -108,13 +108,13 @@ function drawWords(c,hx,hy){c.textAlign='center';c.textBaseline='middle';c.lineJ
 const sc=$('scene'),sx=sc.getContext('2d'),glc=$('gl');
 const SKY={x0:-480,y0:-560,w:2560,h:1100},OPC={x0:-30,y0:-40,w:1660,h:990};
 let W=1,H=1,DPR=1,K=1,QF=1,skyC,openC;
-let ART,BAG,EARL,EARR,MOM,MOMX,TFACE,WAVE,LEAVES,PHONES,JFRONT,JSIDE,TRIKE,SKYB,OPENB;
+let ART,BAG,EARL,EARR,MOM,MOMX,TFACE,WAVE,LEAVES,PHONES,PHONESN,JFRONT,JSIDE,TRIKE,SKYB,OPENB;
 function mkC(box){const C=document.createElement('canvas');C.width=Math.ceil(box.w*K);C.height=Math.ceil(box.h*K);return C}
 function toCache(C,box,b){const c=C.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,C.width,C.height);c.setTransform(K,0,0,K,-box.x0*K,-box.y0*K);b.draw(c)}
 function buildStatic(){buildSets();SKYB=skyBd();OPENB=openingBd();skyC=mkC(SKY);toCache(skyC,SKY,SKYB);openC=mkC(OPC);toCache(openC,OPC,OPENB)}
 function buildArtSets(){ART=opsBd(KIT.chars(5000));BAG=bagArt(301);EARL=earArt(401);EARR=earArt(403,1);MOM=momBd(611);MOMX=momBd(611,1);TFACE=titaFaceArt(711);WAVE=waveArt();LEAVES=leavesArt(971);
  buildStreet();buildWires();buildActs();JSIDE=keep(jeepBody,31);TRIKE=keep(b=>tricycle(b,0),77);
- buildSetArt();buildSenseArt();PHONES=phonesArt();JFRONT=jeepFrontBd();$('art').setAttribute('viewBox','320 330 480 540');
+ buildSetArt();buildSenseArt();PHONES=phonesArt();PHONESN=phonesArt(PHN,-700);JFRONT=jeepFrontBd();$('art').setAttribute('viewBox','320 330 480 540');
  $('art').innerHTML=`<defs><pattern id="spolka" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M5 6q2.4-1.6 3.6.4t-1.8 3.1-1.8-3.5zM17.5 18.2q2.6-1.2 3.3.8t-2.1 2.6-1.2-3.4z" fill="${PAPER}"/></pattern><pattern id="shatchInk" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d="M0 1H7" stroke="${INK}" stroke-width="1.1" opacity=".5"/></pattern></defs><g class="breathe">${ART.svg()}</g>`}
 function resize(){DPR=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const c of[sc,glc]){c.width=Math.round(W*DPR*QF);c.height=Math.round(H*DPR*QF)}
  const nk=clamp(Math.max(W/1600,H/900)*DPR,.6,1.25);if(Math.abs(nk-K)>.08||!skyC){K=nk;buildStatic()}}
@@ -134,9 +134,11 @@ function drawMomIntensity(c,X,Y){const k=S.momInt,r=170;c.save();c.globalAlpha=k
   c.beginPath();c.moveTo(X-46-o,Y+99+o*.3);c.quadraticCurveTo(X-o,Y+125+o*.3,X+46-o,Y+99+o*.3);c.stroke()}
  c.globalAlpha=k;c.font='400 34px "Gochi Hand",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle=INK;c.lineJoin='round';
  ['tingin','kilay','ngiti','boses','galaw','kunot','kislap'].forEach((t,i)=>{const a=i/7*6.28+S.gt*.5,x=X+Math.cos(a)*r*1.6,y=Y+Math.sin(a)*r*1.35;c.strokeText(t,x,y);c.fillStyle=i%2?MUST:PAPER;c.fillText(t,x,y)});c.restore()}
-function drawOpening(c){const ex=710,ey=558,z=T.zoom,k=1+ein(z)*130,q=Math.min(1,z*1.5);
- c.save();c.translate(lerp(ex,800,q),lerp(ey,450,q));c.scale(k,k);c.translate(-ex,-ey);
- c.drawImage(openC,OPC.x0,OPC.y0,OPC.w,OPC.h);ART.draw(c,1);c.restore()}
+function drawOpening(c){const ex=710,ey=558,z=T.zoom,k=1+ein(z)*130,q=Math.min(1,z*1.5),m=c.getTransform(),cx=(sc.width/2-m.e)/m.a,cy=(sc.height/2-m.f)/m.d;
+ c.save();c.translate(lerp(ex,cx,q),lerp(ey,cy,q));c.scale(k,k);c.translate(-ex,-ey);
+ /* a phone shows more sky and more road than the picture holds */
+ c.fillStyle='#BFDCDF';c.fillRect(-60,-900,1720,1000);
+ c.drawImage(openC,OPC.x0,OPC.y0,OPC.w,OPC.h);c.fillStyle='#B9AC9A';c.fillRect(-60,936,1720,900);ART.draw(c,1);c.restore()}
 const TR={on:false,z:0};
 function drawTrike(c){const d=TR.z-CAMZ;if(d<ZN||d>120)return;drawRec(c,TRIKE,TR.x||0,Math.sin(S.gt*12)*.006,TR.z,clamp((120-d)/20,0,1))}
 /* the shaded edge of the market: cool tint, awning overhead, Nanay's shoulder keeps people off */
@@ -155,9 +157,14 @@ function drawMomArms(c,MX,MY){const b=new Bd(),t=S.ft,A=[MX-SHX,MY+SHY],B=[MX+SH
 /* scene 7: her arm reaches from the shoulder to the lower edge of the card, fingers folded over it between the two pictures */
 function drawCardArm(c,MX,MY){const b=new Bd(),t=eio(clamp(S.ft*1.4,0,1)),B=[MX+SHX,MY+SHY],K=CARD(),H=[lerp(B[0]+40,K.x+6,t),lerp(B[1]+330,K.y+196*K.k+92,t)];
  limbHand(b,B,elbow(B,H,lerp(26,86,t)),H,78,68,'edge',{fill:SKIN_N,sw:2.9,k:1.05,flip:-1,turn:-1.0*t});momSleeve(b,B);b.draw(c)}
-/* Nanay's hand around Andi's, with the bag on her forearm. MX, MY: where she is; x, y: where the hands are */
-function drawClasp(c,MX,MY,x,y,low){const b=new Bd(),B=[MX+SHX,MY+SHY],w=[x+432,y+592],E=elbow(B,w,-46),q=armPts(B,E,w),p=q[Math.round(q.length*.5)];
- if(BAG&&x<330){c.save();c.translate(p[0]-6,p[1]+8+low*500);BAG.draw(c,1);c.restore()}
+/* Nanay's hand around Andi's, with the bag on her forearm. MX, MY: where she is; x, y: where the hands are.
+   drop: 0 = holding hands, 1 = her arm hangs down. In between, her hand passes under the picture, and the arm never leaves the shoulder. */
+function drawClasp(c,MX,MY,x,y,low,drop=0){const b=new Bd(),B=[MX+SHX,MY+SHY],mix=(u,v,t)=>[lerp(u[0],v[0],t),lerp(u[1],v[1],t)],h=[x+432,y+592],R=[B[0]+40,B[1]+330],P=[(R[0]+h[0])/2,Math.max(R[1],h[1],1180)];
+ if(drop>.5){const t=eio(2-drop*2),H=mix(R,P,t);limbHand(b,B,mix([B[0]+46,B[1]+170],elbow(B,H,-46),t),H,78,68,'rest',{fill:SKIN_N,sw:2.9,k:1.12,flip:-1});momSleeve(b,B);b.draw(c);return}
+ const d=eio(drop*2),w=mix(h,P,d),E=elbow(B,w,-46),q=armPts(B,E,w);x=w[0]-432;y=w[1]-592;
+ /* the bag hangs from her forearm and slides to her wrist as the hand goes down */
+ const u=12*lerp(7/12,1,Math.max(d,clamp(low,0,1))),j=Math.min(11,Math.floor(u)),p=mix(q[j],q[j+1],u-j);
+ if(BAG&&x<330){c.save();c.translate(p[0]-6,p[1]+8);BAG.draw(c,1);c.restore()}
  claspHands(b,B,E,w[0],w[1],[x+770,y+985],1.12);b.add(dSmooth([[632,892],[640,888],[806,838],[814,838],[900,990],[1150,1560],[1150,1570],[830,1600],[820,1590],[690,1040]].map(v=>[v[0]+x,v[1]+y]),true),MUST,{sw:2.6});momSleeve(b,B);if(FX.grip>.3)gripHand(b,x,y);b.draw(c)}
 function drawPOV(c){const lx=V.yaw,py=V.pitch,hx=-lx*330-S.lurch*40,hy=py*380,bob=Math.sin(S.bob)*3;CZ=CAMZ=V.z;
  if(S.flap>.01){c.translate(800,900);c.rotate(Math.sin(S.gt*2.5)*.006*S.flap);c.translate(-800,-900)}
@@ -168,19 +175,28 @@ function drawPOV(c){const lx=V.yaw,py=V.pitch,hx=-lx*330-S.lurch*40,hy=py*380,bo
  if(S.quiet>0){c.save();c.globalAlpha=S.quiet;c.translate(-lx*200,0);LEAVES.draw(c);c.restore()}
  const MX=800+(MOMY-V.yaw)*1100,MY=-300+V.pitch*900+S.momLow*600+bob*.6,near=MX>-760&&MX<2300&&MY<1100,holds=S.quiet<.5&&(!S.set||S.set==='tindahan')&&S.ft<=.01;S.nohand=!holds;
  if(near){c.save();c.translate(MX,MY);(S.cross?MOMX:MOM).draw(c);c.restore();drawMomArms(c,MX,MY);if(S.momInt>.01)drawMomIntensity(c,MX,MY)}
- /* when both of Andi's hands are over the ears, or something is being pointed out, Nanay's hand is out of the picture */
- const away=Math.max(FX.aside,eio(clamp((S.ear-.25)/.45,0,1)))*1000;
+ /* when both of Andi's hands are over the ears, or something is being pointed out, Nanay's hand is out of the picture.
+    If her shoulder is in the picture, she lets the arm hang instead */
+ const gone=Math.max(FX.aside,eio(clamp((S.ear-.25)/.45,0,1))),seen=near?clamp((MX+SHX+110-VIS[0])/40,0,1):0,away=gone*(1-seen)*1000;
  if(holds&&away<980){const G=GRIP();c.save();if(G.e>0){c.fillStyle='#3A2A22';c.globalAlpha=.3*G.e;c.fillRect(-600,-600,2800,2400);c.globalAlpha=1;c.translate(G.x,G.y);c.scale(G.k,G.k);c.translate(-494,-596)}
-  drawClasp(c,MX-away,MY,-away-lx*380-S.lurch*70,py*700+bob+S.momLow*760,S.momLow);c.restore();if(G.e>.4)drawGripLines(c)}
+  drawClasp(c,MX-away,MY,-away-lx*380-S.lurch*70,py*700+bob+S.momLow*760,S.momLow,gone*seen);c.restore();if(G.e>.4)drawGripLines(c)}
  if(S.wave>0){c.save();c.translate(1080,760);c.rotate(Math.sin(S.gt*7)*.24);c.translate(0,-160);WAVE.draw(c);c.restore()}
  if(S.set)drawSetHands(c);
  if(S.toy>0)drawToy(c);
  if(S.ft>.01){const k=CARD();put(c,SA.ft[0],k.x,k.y,k.k,.012);if(near)drawCardArm(c,MX,MY)}
- if(S.ear>.02){const e=eio(clamp(S.ear,0,1));c.save();c.translate(-(1-e)*320,0);EARL.draw(c);c.restore();c.save();c.translate((1-e)*320,0);EARR.draw(c);c.restore()}
- if(S.ph>0){c.save();c.globalAlpha=S.ph<.7?1:(1-S.ph)/.3;c.translate(0,lerp(-720,0,eio(clamp(S.ph*1.5,0,1))));PHONES.draw(c);c.restore()}
+ if(S.ear>.02)drawEarHands(c);
+ if(S.ph>0){c.save();c.globalAlpha=S.ph<.7?1:(1-S.ph)/.3;c.translate(0,lerp(S.tall?-1100:-720,0,eio(clamp(S.ph*1.5,0,1))));drawPhones(c);c.restore()}
  if(SN.live)drawSense(c,hx,hy);else drawPinch(c,FX.cheek,1);
  if(S.eyes>.01)drawLids(c);
  drawWords(c,hx,hy)}
+
+/* Andi's hands over the ears stay at the edges of what the screen shows. On a phone they are smaller, above the caption. */
+function drawEarHands(c){const w=VIS[1]-VIS[0],k=clamp(w/1100,.74,1),out=(1-eio(clamp(S.ear,0,1)))*320,y=(1-k)*(S.tall?880:588);
+ c.save();c.translate(VIS[0]-out,y);c.scale(k,k);EARL.draw(c);c.restore();
+ c.save();c.translate(VIS[1]+out,y);c.scale(k,k);c.translate(-1600,0);EARR.draw(c);c.restore()}
+
+/* the headphones reach from one visible edge to the other; a phone gets a narrow, tall pair */
+function drawPhones(c){const w=VIS[1]-VIS[0],thin=w<900,k=w/(thin?PHN:1600);c.translate(VIS[0],(1-k)*(S.tall?830:300));c.scale(k,k);(thin?PHONESN:PHONES).draw(c)}
 
 /* ---------- WebGL sensory layer (from the WebGL mockup, retuned to the riso palette) ---------- */
 let gl=null,glp=null,tex=null,U={};
@@ -261,7 +277,13 @@ function runJeeps(dt){S.jeepT-=dt;if(S.jeepT<=0&&S.jeeps.length<2){S.jeepT=3.4;c
 /* How the 1600 x 900 picture sits in the window. On a tall phone screen the picture is drawn smaller so more of it
    shows, anchored to the bottom, and slides sideways to keep the person who matters in view. */
 let VIS=[0,1600];
-function view(cover){const s=S.mode==='pov'?Math.min(cover,Math.max(sc.width/620,sc.height/1300)):cover,small=s<cover-.001;S.tall=small;
+/* The opening: a wide screen shows the whole street. The narrower the screen, the closer Nanay and Andi come to the middle,
+   and on a phone they are drawn small enough to show both, with their feet above the caption. */
+const PAIR={x:546,w:555,feet:826};
+function viewOpening(cover){const wide=sc.width/cover,s=Math.min(cover,sc.width/PAIR.w),x=Math.max(lerp(PAIR.x,800,clamp((wide-900)/500,0,1)),sc.width/s/2);let y=(sc.height-900*s)/2;
+ if(s<cover){y=sc.height-160*sc.height/H-PAIR.feet*s;if(y>0)y/=2}
+ S.tall=false;S.focus=800;VIS=[Math.max(0,x-sc.width/s/2),Math.min(1600,x+sc.width/s/2)];sx.setTransform(s,0,0,s,sc.width/2-x*s,y)}
+function view(cover){if(S.mode==='third')return viewOpening(cover);const s=S.mode==='pov'?Math.min(cover,Math.max(sc.width/620,sc.height/1300)):cover,small=s<cover-.001;S.tall=small;
  const want=!small?800:SN.k&&(SN.spot||SN.focus||SN.home)?clamp(SN.spot?SN.hole[0]:SN.focus?SN.focus():SN.home,250,1350):S.ft>.4?800:S.set==='isda'?lerp(1130,820,S.row):S.set==='saging'?820:S.set==='tindahan'&&(S.mano>.4||S.reach>.4||S.kurot>.4)?840:S.momLow>.4?590:800;S.focus=small?lerp(S.focus,want,.12):800;const half=sc.width/s/2;VIS=[Math.max(0,S.focus-half),Math.min(1600,S.focus+half)];
  sx.setTransform(s,0,0,s,sc.width/2-S.focus*s,small?sc.height-1008*s:(sc.height-900*s)/2)}
 const MIXC=document.createElement('canvas');

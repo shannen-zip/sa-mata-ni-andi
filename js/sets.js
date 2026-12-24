@@ -409,4 +409,4 @@ function drawSetHands(c){const bo=0;
  if(S.set==='shed')drawBag(c);if(S.set==='saging'||S.set==='shed'&&S.inbag<=.72||S.hold>.01)drawBunch(c);
  if(S.flap>.01){const a=Math.sin(S.gt*15)*.2,y=lerp(1250,690,eio(S.flap));const hx=S.tall?195:400;put(c,SA.flap[bo],800-hx,y,1.05,-.12+a);c.save();c.translate(800+hx,y);c.scale(-1,1);put(c,SA.flap[bo],0,0,1.05,-.12+a);c.restore()}
  if(S.drive>.01){c.save();c.translate(800,655+(1-eio(S.drive))*500);c.rotate(Math.sin(S.gt*3)*.14);c.translate(-800,-800);SA.drive[bo].draw(c,1);c.restore()}}
-function drawToy(c){const bo=0,y=1240-S.toy*675;c.save();c.translate(800,y);SA.toy[bo].draw(c,1);for(const wx of[92,612])wheel(c,-238+wx*.68,96-50*.68,38,S.wheel);if(S.toyHeld>.01){c.translate(0,(1-S.toyHeld)*420);SA.hands[bo].draw(c,1)}c.restore()}
+function drawToy(c){const bo=0,y=1240-S.toy*675;c.save();c.translate(Math.min(800,VIS[1]-285),y);SA.toy[bo].draw(c,1);for(const wx of[92,612])wheel(c,-238+wx*.68,96-50*.68,38,S.wheel);if(S.toyHeld>.01){c.translate(0,(1-S.toyHeld)*420);SA.hands[bo].draw(c,1)}c.restore()}
