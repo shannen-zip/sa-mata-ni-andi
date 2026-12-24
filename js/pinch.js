@@ -53,6 +53,26 @@ function pinchShot(c,t){const K=KUROT,T=RM?(t>.01?K.tug+.2:0):t,
  /* small marks beside the sore cheek afterwards */
  const s=ramp(K.free+.5,K.free+1,T);
  if(s>.01){const b=HW(Math.sin(S.gt*3))*4;for(const[w,col]of[[14,INK],[7,MUST_L]]){line(c,w,col);c.globalAlpha=s;c.beginPath();for(const a of[-2.62,3.14,2.62]){c.moveTo(-108+Math.cos(a)*(78+b),98+Math.sin(a)*(70+b));c.lineTo(-108+Math.cos(a)*(106+b),98+Math.sin(a)*(96+b))}c.stroke()}c.globalAlpha=1}}
+/* Andi from the front with both hands over the ears. e: 0 = hands down, 1 = hands on the ears. Same face as above. */
+function earShot(c,e){const k=3.35,t=HW(S.gt),q=eio(clamp(e,0,1)),up=q*20,sway=Math.sin(t*2.2)*.012*q;
+ const body=(d,f,w=11)=>{const p=new Path2D(d);line(c,w,INK);c.fillStyle=f;c.fill(p);c.stroke(p)},E=(x,y,rx,ry)=>dSmooth(Array.from({length:16},(_,i)=>[x+Math.cos(i/16*6.2832)*rx*1.01,y+Math.sin(i/16*6.2832)*ry*1.01]),true);
+ c.fillStyle='#CFE6E4';c.fillRect(-700,-600,1400,1200);
+ /* the noise that is kept out */
+ for(const m of[-1,1])for(let i=0;i<3;i++){const u=RM?.2+i*.3:1-(t*.45+i/3)%1;c.globalAlpha=q*(RM?.8:Math.sin(Math.PI*u));for(const[w,col]of[[17,INK],[9,TERRA]]){line(c,w,col);c.beginPath();c.arc(m*222,14,84+u*92,m>0?-.7:Math.PI-.7,m>0?.7:Math.PI+.7);c.stroke()}}c.globalAlpha=1;
+ c.save();c.rotate(sway);
+ body(corners([[-150,196-up],[150,196-up],[176,480],[-176,480]]),MUST);
+ body(corners([[-38,140],[38,140],[38,204],[-38,204]]),SKIN_A);body(E(0,0,191,181),SKIN_A);
+ for(const m of[-1,1]){c.fillStyle='#EC8F7B';c.globalAlpha=.72;c.beginPath();c.ellipse(m*104,92,33,20,0,0,6.3);c.fill()}c.globalAlpha=1;
+ body(corners(kurotPts(KHAIR,k)),INK,9);
+ for(const m of[-1,1]){line(c,9,INK);c.stroke(new Path2D(dSmooth([[m*67-23,24],[m*67-9,34],[m*67+9,34],[m*67+23,24]],false)));line(c,8,INK);c.stroke(new Path2D(dSmooth([[m*94,-12],[m*68,-20],[m*42,-32]],false)))}
+ line(c,9.5,INK);c.stroke(new Path2D(dSmooth([[-30,124],[-12,110],[8,122],[28,112]],false)));
+ /* arms: elbows out, palms on the ears */
+ for(const m of[-1,1]){const b=new Bd(),A=[m*196,252-up],H=[lerp(m*330,m*236,q),lerp(420,118,q)],W=[lerp(m*300,m*384,q),lerp(330,306,q)];
+  const o=limbHand(b,A,W,H,92,74,'cup',{k:1.36,flip:m>0?-1:1,turn:m*lerp(0,.42,q),sw:5});b.draw(c);body(E(m*160,250-up,66,70),MUST)}
+ c.restore()}
+/* On a phone the close-up sits between Andi's two hands, just above the caption. A wide screen shows the whole hands, so it needs none. */
+function drawEarShot(c,a){if(a<.01||!thinView())return;const ry=158,rx=186;if(goal(FX,'cover')>0){const p=$('cap').getBoundingClientRect();S.coverY=Math.min(560,(p.height?S.top+p.top*S.unit:1e4)-ry-30)}
+ inset(c,at(.5),S.coverY,rx,ry,a,c=>{const k=ry/292;c.scale(k,k);c.translate(0,14);earShot(c,clamp(a*1.8-.8,0,1))})}
 /* where the close-up sits: beside Tita Baby on a wide screen, under her face on a phone */
 function pinchBox(low){if(S.tall)return low?[at(.5),716,280,236]:[at(.5),372,232,196];const x0=884,x1=VIS[1]-26,rx=Math.min(350,(x1-x0)/2);return[x1-rx-Math.max(0,(x1-x0-2*rx)*.4),low?410:372,rx,Math.min(278,rx*.86)*(low?1:.92)]}
 function drawPinch(c,a,low){if(a<.01)return;const[x,y,rx,ry]=pinchBox(low);inset(c,x,y,rx,ry,a,c=>{const k=ry/278;c.scale(k,k);c.translate(rx/k>300?62:46,-4);pinchShot(c,S.ku)})}
