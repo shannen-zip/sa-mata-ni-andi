@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fil" data-home="index.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sa Mata ni Andi</title>
+<meta name="description" content="Isang kuwentong-larawan tungkol sa autism. Maglakad kasama si Andi at ang kanyang Nanay papunta sa palengke.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<style>
+@font-face{font-family:"Gochi Hand";src:url(assets/fonts/gochi-hand-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Andika";src:url(assets/fonts/andika-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url(assets/fonts/andika-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+/* Cozy Saturday-morning picture book, seen from Andi's height. Warm low sun, sun-faded barangay paint,
+   paper notes with tape. Gochi Hand for titles, names and sound words; Andika for everything people read.
+   The WebGL layer bends the drawing as stress rises; the reading layer above it stays calm and steady. */
+:root{--paper:#FFF9EE;--paper-2:#F8ECD6;--ink:#3A2A22;--ink-2:#5B4637;--rust:#A8442C;--teal:#2E6A6B;--sun:#F2B84B;--sun-2:#FCE3AE;--sage:#7FAE63;--sage-2:#E3EDD3;--rose-2:#F8DDD2;--tape:rgba(236,186,92,.82);
+ --lift:0 1px 0 rgba(58,42,34,.06),0 16px 34px -12px rgba(58,42,34,.45);--lift-sm:0 1px 0 rgba(58,42,34,.06),0 6px 14px -6px rgba(58,42,34,.4);
+ --ease:cubic-bezier(.2,.8,.2,1);}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#F6E4C4;color:var(--ink);font:400 20px/1.5 "Andika",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--sun-2);color:var(--ink)}
+b,strong{font-weight:700}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body.gl #scene{visibility:hidden}body:not(.gl) #gl{visibility:hidden}
+#grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;opacity:.05}
+#sunlight{position:fixed;inset:0;pointer-events:none;background:#FFB45E;mix-blend-mode:soft-light;opacity:.18}
+h1,h2,h3,.who,#cq{font-family:"Gochi Hand",cursive;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+.ico{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font:700 19px/1.15 "Andika",system-ui,sans-serif;color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:999px;min-height:48px;padding:0 22px;background:var(--sun);box-shadow:var(--lift-sm);transition:transform .18s var(--ease),box-shadow .18s var(--ease),background-color .18s}
+button:hover{transform:translateY(-2px);box-shadow:var(--lift);background:#F6C762}
+button:active{transform:translateY(1px);box-shadow:none}
+button:focus-visible{outline:4px solid var(--teal);outline-offset:4px}
+/* Text levels, the same five as on the cards of the intro. 1em = the card's body size (--body).
+   1 title 2.2em Gochi Hand · 2 lead 1.18em bold, the one sentence to remember · 3 body 1em, details in --ink-2, spoken words and choices in --ink
+   4 label .8em bold in a pill · 5 small .7em, never under 15px: sources, under a dashed line. */
+:root{--body:clamp(20px,1.7vw,26px)}
+.lead{font-size:1.18em;line-height:1.36;font-weight:700;color:var(--ink);margin:0 0 .55em;text-wrap:pretty}
+.tag{display:inline-block;padding:.22em .9em;border:2.5px solid var(--ink);border-radius:99px;background:var(--paper);font-size:.8em;font-weight:700;line-height:1.3;color:var(--ink)}
+.pan{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:var(--lift)}
+#cap::before,.cardb::before{content:"";position:absolute;top:-15px;left:50%;width:118px;height:30px;margin-left:-59px;background:var(--tape);transform:rotate(-3deg);border-radius:2px}
+.cardb{position:relative}
+kbd{display:inline-grid;place-items:center;min-width:30px;height:28px;padding:0 7px;border:2px solid var(--ink);border-bottom-width:4px;border-radius:7px;background:var(--paper);font:700 14px/1 "Andika",system-ui,sans-serif;color:var(--ink)}
+/* stress meter: four named zones, so the level reads by position and word, not colour alone */
+#hud{position:fixed;left:18px;top:16px;width:clamp(218px,17vw,290px);padding:8px 12px 8px;border-width:2.5px;border-radius:13px;z-index:30}
+.hl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;font:700 13px/1.2 "Andika",system-ui,sans-serif;color:var(--ink-2)}
+.hl{white-space:nowrap}.hl b{font:400 21px/1 "Gochi Hand",cursive;color:var(--ink)}
+.track{position:relative;height:12px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:linear-gradient(90deg,#E3EDD3 0 40%,#FBEACB 40% 70%,#F8DDD2 70% 100%)}
+.track::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(40% - 1px),rgba(58,42,34,.45) calc(40% - 1px) calc(40% + 1px),transparent calc(40% + 1px) calc(70% - 1px),rgba(58,42,34,.45) calc(70% - 1px) calc(70% + 1px),transparent calc(70% + 1px))}
+#meter{display:block;height:100%;width:15%;background:var(--sage);border-right:2px solid var(--ink);transition:background-color .4s}
+.zones{display:grid;grid-template-columns:40fr 30fr 30fr;margin-top:4px;font:700 11.5px/1.1 "Andika",system-ui,sans-serif;color:var(--ink-2)}
+.zones span:last-child{text-align:right}
+#phTag{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font:700 13px/1 "Andika",system-ui,sans-serif;padding:4px 10px;border:2px solid var(--ink);border-radius:99px;background:#D7E9E4}
+#toast{position:fixed;top:20px;left:calc(50% + 40px);transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:min(560px,calc(100vw - 840px));padding:10px 20px;font-size:18px;line-height:1.4;text-align:center;font-weight:700;z-index:30}
+#cap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:min(860px,92vw);padding:18px 26px 14px;cursor:pointer;z-index:30;font-size:var(--body)}
+.who{display:block;color:var(--rust);font-size:1.4em;margin-bottom:.15em}
+#txt{margin:0;font-size:1em;line-height:1.45;text-wrap:pretty}
+#more{display:flex;justify-content:flex-end;align-items:center;gap:8px;font:400 max(15px,.7em)/1 "Andika",system-ui,sans-serif;color:var(--ink-2);margin-top:8px}
+#more .ico{width:18px;height:18px;animation:nudge 1.4s var(--ease) infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+#hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) rotate(.4deg);padding:10px 20px;font-size:19px;font-weight:700;white-space:nowrap;background:var(--sun-2);z-index:30;border-radius:999px}
+#walk{position:fixed;right:24px;bottom:24px;padding:0 26px;height:64px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;z-index:30}
+/* icon only. It shows the current state: a speaker while the sound is on, a slash through it when muted.
+   The words stay for screen readers and as the tooltip. */
+#mute{position:fixed;right:18px;top:16px;width:48px;height:48px;background:var(--paper);padding:0;z-index:30}#mute .ico{width:28px;height:28px;stroke-width:2.3}
+#mute .cut{display:none}#mute.muted .cut{display:inline}#mute .gap{stroke:var(--paper);stroke-width:5.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.veil{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding:4vh 4vw;background:rgba(40,28,22,.32);z-index:40}
+.veil.show{display:flex;animation:veil .3s var(--ease)}
+@keyframes veil{from{background:rgba(40,28,22,0)}}
+.veil.show>.pan{animation:rise .45s var(--ease)}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+.cbox{width:min(1060px,100%);padding:22px 26px 22px;font-size:var(--body)}
+#cq{font-size:1.75em;margin:0 0 .45em;color:var(--ink)}#cq small{display:block;margin-bottom:.45em;font:400 .5715em/1.45 "Andika",system-ui,sans-serif;color:var(--ink-2);text-wrap:pretty}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.opt{display:flex;gap:14px;align-items:flex-start;justify-content:flex-start;text-align:left;padding:16px 18px;min-height:76px;background:var(--paper);font:400 1em/1.4 "Andika",system-ui,sans-serif;border-radius:14px}
+.opt:hover{background:var(--sun-2)}
+.opt kbd{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);background:var(--sun);font:400 22px/1 "Gochi Hand",cursive;padding:0}
+#card.veil{align-items:center}
+.cardb{width:min(860px,100%);padding:28px 36px 22px;font-size:var(--body)}
+#card.good .cardb{background:#EEF3E2}#card.bad .cardb{background:#FBE8DF}
+#cardT{display:flex;align-items:center;gap:.32em;font-size:2.2em;line-height:1.05;margin-bottom:.36em}
+#cardT .ico{width:.95em;height:.95em;stroke-width:3}
+#card.good #cardT .ico{color:#3F6B3A}#card.bad #cardT .ico{color:var(--rust)}
+#cardB p{margin:0 0 .65em;line-height:1.45;color:var(--ink-2);text-wrap:pretty}#cardB p:last-child{margin-bottom:0}#cardB b{color:var(--ink)}
+#cardB .lead{margin-bottom:.55em;line-height:1.36;color:var(--ink)}#cardB .tag{margin-bottom:.6em;line-height:1.3;color:var(--ink)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;margin-top:1.1em;padding-top:.8em;border-top:2px dashed rgba(58,42,34,.25)}
+#cardS{margin:0;font-size:max(15px,.7em);line-height:1.35;color:var(--ink-2);text-wrap:pretty}#cardBtn{flex:none;margin-left:auto}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:4px 0 0}
+.vs>div{padding:12px 16px;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper)}
+.vs>div+div{background:#FBE0AE}
+.vs h3{font:700 1.18em/1.36 "Andika",system-ui,sans-serif;color:var(--ink);margin-bottom:.3em}
+.vs ul{margin:0;padding-left:1.1em;line-height:1.42;color:var(--ink-2)}.vs li+li{margin-top:.35em}.vs li::marker{color:var(--rust)}
+#start{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:3vw;padding:4vh 6vw;background:#BFDCDF;z-index:10}
+#start::after{content:"";position:absolute;inset:0;pointer-events:none;background:#FFB45E;mix-blend-mode:soft-light;opacity:.18}
+.sbox{max-width:600px;position:relative;z-index:1}
+#start h1{font-size:clamp(60px,7.4vw,108px);line-height:.95;margin-bottom:18px;color:#FFFBF2;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 rgba(58,42,34,.25)}
+.lede{font-size:clamp(20px,1.6vw,23px);line-height:1.5;margin:0;max-width:46ch}
+.warn{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:10px;font-size:18px;line-height:1.4;color:var(--ink-2)}.warn b{color:var(--ink)}
+.warn li{display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:var(--lift-sm)}
+.warn li .ico{width:24px;height:24px;margin-top:1px;color:var(--rust)}
+#go{font-size:22px;padding:0 38px;height:62px}
+.small{font-size:15px;line-height:1.5;color:var(--ink-2);margin-top:18px}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:18px;font-size:15px;color:var(--ink-2)}.keys span{display:inline-flex;align-items:center;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.ghost{background:var(--paper)}.ghost:hover{background:var(--sun-2)}#demo{font-size:16px;padding:0 18px}
+#art{width:100%;max-height:82vh;position:relative;z-index:1}
+#end{position:fixed;inset:0;overflow-y:auto;background:var(--paper);z-index:25}
+/* The ending uses the card levels too, with two above them: page title (h1), section (h2), then on each card
+   title (h3), lead (the first sentence, bold), body (softer), label (.lab and the pills) and small print (the sources). */
+#end{--body:clamp(17px,1.4vw,19px);font-size:var(--body);line-height:1.45;color:var(--ink-2)}
+.ew{max-width:980px;margin:0 auto;padding:clamp(36px,6vw,80px) max(5vw,20px) 72px}
+#end h1{font-size:clamp(42px,5.6vw,72px);line-height:1;color:var(--teal);margin-bottom:.32em}
+#end h2{font-size:clamp(32px,3.1vw,42px);line-height:1.05;margin:1.7em 0 .45em;color:var(--rust)}#end h2.sm{font-size:25px;margin:52px 0 10px}
+#end .lead{margin:0 0 .3em}#end .lead+p{margin:0;text-wrap:pretty}
+.intro{max-width:46em}.intro .lead{font-size:1.4em;line-height:1.3}.intro p{font-size:1.1em}
+.lab{display:block;font-size:max(15px,.8em);font-weight:700;line-height:1.3;color:var(--ink-2)}
+.tanda{display:flex;align-items:center;gap:18px;width:fit-content;max-width:min(600px,100%);margin:44px auto 0;padding:18px 26px 18px 20px;border:3px solid var(--ink);border-radius:18px;background:var(--sun-2);box-shadow:var(--lift);font-size:18px;line-height:1.4;color:var(--ink)}
+.tanda .ico{flex:none;width:46px;height:46px;color:var(--rust);stroke-width:2}.tanda b{display:block;font:400 1.6em/1.08 "Gochi Hand",cursive;margin-bottom:4px}
+.fig{margin-top:26px;padding:18px}
+.fig svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:max(15px,.88em);color:var(--ink)}
+.legend b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font:400 15px "Gochi Hand",cursive;margin-right:6px}
+/* one card per scene: what to remember on the left, what was chosen on the right */
+.recap{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.recap>li{display:grid;grid-template-columns:72px 1.3fr 1fr;gap:6px 20px;align-items:start;padding:20px;border:2.5px solid var(--ink);border-radius:16px;background:#FFFDF7}
+.pi{flex:none;width:72px;height:72px;padding:9px;border:2.5px solid var(--ink);border-radius:50%;background:var(--paper)}
+#end .recap h3{font:400 1.75em/1.05 "Gochi Hand",cursive;color:var(--ink);margin:2px 0 .3em}
+.rp{display:grid;gap:8px}.mine{display:flex;gap:11px;padding:11px 14px 12px;border-radius:11px}.mine.g{background:#E8F0DB}.mine.b{background:#FBE3D8}.mine .pi{width:44px;height:44px;padding:5px;border-width:2px}
+.mine .lab{display:inline;margin-right:9px}.mine .what{display:block;font-size:.95em;line-height:1.4;color:var(--ink);text-wrap:pretty}
+.mine em{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-weight:700;font-size:max(15px,.8em);line-height:1.3;margin:0 0 6px;padding:1px 10px 1px 7px;border-radius:99px;background:var(--paper);border:2px solid currentColor}.mine em .ico{stroke-width:3}
+.mine.g em{color:#3F6B3A}.mine.b em{color:var(--rust)}
+/* the meltdown has several choices: they go below, two by two */
+@media(min-width:761px){.full .rc,.full .rp{grid-column:2/-1}.full .rp{grid-template-columns:1fr 1fr;margin-top:10px}}
+.rp>.lab{grid-column:1/-1}
+@media(max-width:760px){.recap>li{grid-template-columns:56px 1fr;gap:12px 13px;padding:15px 14px}.recap>li>.pi{width:56px;height:56px;padding:7px}.rp{grid-column:1/-1}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chips span{padding:6px 14px;border:2.5px solid var(--ink);border-radius:99px;background:#FBE0AE;font-size:16px;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.btns button{padding:10px 22px}.btns button+button{background:var(--paper)}.btns button+button:hover{background:var(--sun-2)}
+/* sources: small, two groups side by side */
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:18px 40px;font-size:13px;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
+.srcs h3{font-size:19px;color:var(--ink);padding-bottom:5px;border-bottom:2px solid rgba(58,42,34,.2)}
+.srcs ul{list-style:none;margin:0;padding:0}.srcs li{padding:7px 0}.srcs b{display:block;color:var(--ink)}.srcs span{display:block}.srcs a{color:var(--teal);white-space:nowrap}
+.srcs li li{padding:1px 0 1px 13px;position:relative}.srcs li li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--rust)}
+.breathe{animation:breathe 3.2s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.breathe{animation:none}#more .ico,.veil.show,.veil.show>.pan{animation:none}button{transition:none}}
+@media(max-width:800px){#start{grid-template-columns:1fr;align-content:center}#art{max-height:34vh}}
+@media(max-width:1160px){#toast{left:20px;top:150px;transform:rotate(-.6deg);max-width:min(420px,60vw)}}
+@media(max-width:700px){#hint{white-space:normal;width:90vw;text-align:center;border-radius:16px}#toast{max-width:90vw;top:130px}.vs{grid-template-columns:1fr}}
+.who small{font:400 .62em/1.3 "Andika",system-ui,sans-serif;color:var(--ink-2);margin-left:10px}
+#sense .sk{display:flex;gap:8px;margin-bottom:10px}
+#sense b{display:flex;align-items:center;gap:7px;padding:4px 13px 4px 9px;border:2.5px solid rgba(58,42,34,.28);border-radius:99px;font-size:.8em;line-height:1.3;color:var(--ink-2);transition:background-color .3s,border-color .3s}
+#sense b.on{background:var(--sun);border-color:var(--ink);color:var(--ink)}
+#sense .ico{width:22px;height:22px}
+#sense p{margin:0;font-size:1em;line-height:1.45;text-wrap:pretty}
+#sense p span{border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background-color .3s,color .3s;color:var(--ink-2)}
+#sense p .now{background:var(--sun-2);box-shadow:0 0 0 3px var(--sun-2);color:var(--ink)}#sense p .was{color:var(--ink)}
+#card.wide .cardb{width:min(1040px,100%);--body:clamp(18px,1.45vw,22px)}
+.cardb{max-height:92vh;overflow-y:auto}.cardb::before{display:none}
+.jump{margin-top:16px;font-size:16px}.jump summary{cursor:pointer;font-weight:700;width:max-content;padding:6px 0}.jump summary:focus-visible{outline:4px solid var(--teal);outline-offset:4px}
+#jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#jump button{min-height:44px;font-size:15px;padding:0 14px 0 8px;border-width:2.5px}
+#jump b{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--sun);font:400 17px/1 "Gochi Hand",cursive}
+#start{overflow-y:auto;align-items:safe center}
+@media(max-height:840px) and (min-width:801px){#start h1{font-size:clamp(44px,5vw,68px);margin-bottom:12px}.warn{margin:16px 0 18px;gap:8px}.lede{font-size:19px}.jump{margin-top:8px}.keys{margin-top:8px}}
+.tap{display:none}#more .kb{display:inline-flex;align-items:center;gap:8px}.cbox{max-height:94vh;overflow-y:auto}
+@media(max-width:800px){#start{align-content:start;padding:76px 6vw 40px}#start h1{font-size:60px}#art{display:none}}
+@media(max-width:760px){#sense .sk{gap:5px;margin-bottom:7px}:root{--body:17.5px}#sense b{padding:3px 6px}#sense b:not(.on) span{display:none}#cap{padding:14px 16px 10px;bottom:12px}.hl{font-size:12px}.hl b{font-size:19px}#more .kb{display:none}#more .tap{display:inline}.cardb{padding:20px 18px}#cardT{font-size:1.7em}#cardB .lead{font-size:1.1em}#card.wide .cardb{--body:15px;padding:16px 16px 14px}#card.wide .vs{gap:10px}#card.wide .vs>div{padding:9px 12px}#card.wide li+li{margin-top:.2em}#card.wide .foot{margin-top:.8em;gap:8px}.foot{flex-wrap:wrap}#cardBtn{width:100%}#hud{left:12px;top:12px;width:196px;padding:7px 10px}.zones{font-size:11px}#mute{right:12px;top:12px}.cbox{padding:16px 14px}.opt{padding:12px 14px;min-height:60px}#cq{font-size:1.5em}#cq small{font-size:.667em}#hint{bottom:96px}.keys{display:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Ilustrasyon ng kalye na nakikita mula sa mata ni Andi"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
+<svg id="grain" aria-hidden="true"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gr)"/></svg>
+
+<div id="hud" class="pan" hidden role="status" aria-live="polite">
+  <div class="hl"><span>Stress ni Andi</span><b id="lvl">Kalmado</b></div>
+  <div class="track"><i id="meter"></i></div>
+  <div class="zones" aria-hidden="true"><span>Kalmado</span><span>Balisa</span><span>Sobra na</span></div>
+  <span id="phTag" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 15.5V12a7.8 7.8 0 0 1 15.6-.3v3.8M4 14.2h3.2v6.1H4.6a.6.6 0 0 1-.6-.6zM20 14.2h-3.2v6.1h2.6a.6.6 0 0 0 .6-.6z"/></svg>Naka-headphones</span>
+</div>
+<div id="sunlight" aria-hidden="true"></div>
+<div id="toast" class="pan" hidden></div>
+<div id="cap" class="pan" hidden><b class="who" id="who"></b><p id="txt"></p><div id="sense" hidden></div><span id="more"><span class="kb"><kbd>Space</kbd> o i-click para magpatuloy</span><span class="tap">I-tap para magpatuloy</span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.5c2.6 2.4 5 4.8 7.2 7.4-2.3 2.7-4.7 5.1-7.3 7.5"/></svg></span></div>
+<div id="hint" class="pan" hidden></div>
+<button id="walk" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 20.4c-.3-5.2-.2-10.4.1-15.6M5.8 10.6c2.2-2 4.2-3.9 6.4-6 1.9 2 3.8 3.9 5.9 5.8"/></svg>Lakad</button>
+<button id="mute" title="Tunog: bukas (M)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 9.4h3.6l5-4.2v13.6l-5-4.2H3.6z"/><path d="M15.6 8.8c1.4 1.9 1.4 4.6 0 6.5M18.4 6.2c2.8 3.4 2.8 8.3 0 11.7"/><path class="cut gap" d="M4.300 3.600 19.900 20.300"/><path class="cut" d="M4.300 3.600 19.900 20.300"/></svg><span id="muteL" class="sr">Tunog: bukas</span></button>
+
+<div id="choice" class="veil"><div class="cbox pan"><p id="cq"></p><div id="opts"></div></div></div>
+<div id="card" class="veil"><div class="cardb pan"><h2 id="cardT"></h2><div id="cardB"></div><div class="foot"><p id="cardS"></p><button id="cardBtn">Magpatuloy</button></div></div></div>
+
+<section id="start">
+  <div class="sbox">
+    <h1>Sa Mata ni Andi</h1>
+    <p class="lede">Isang kuwentong-larawan tungkol sa autism. Maglakad kasama si Andi at ang kanyang Nanay papunta sa palengke, at danasin kung paano maaaring maramdaman ng isang batang may autism ang isang ordinaryong kalye. Ikaw ang pipili kung paano siya tutulungan ni Nanay.</p>
+    <ul class="warn">
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 15.5V12a7.8 7.8 0 0 1 15.6-.3v3.8M4 14.2h3.2v6.1H4.6a.6.6 0 0 1-.6-.6zM20 14.2h-3.2v6.1h2.6a.6.6 0 0 0 .6-.6z"/></svg><span><b>Gumamit ng headphones o speaker.</b> Mahalaga ang tunog sa karanasang ito.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6 2.9 19.7h18.3zM12.1 9.6v4.6M12.1 17v.2"/></svg><span><b>Babala:</b> may malalakas na tunog at pagyanig ng screen. Walang mabilis na pagkislap ng ilaw.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2C6.3 16.4 3 13.2 3.2 9.2c.1-2.6 2.2-4.6 4.6-4.5 1.8 0 3.2 1 4.2 2.6 1-1.6 2.4-2.6 4.2-2.6 2.5 0 4.6 1.9 4.6 4.5.1 4-3.2 7.2-8.8 11z"/></svg><span><b>Halimbawa lamang ito.</b> Bawat batang may autism ay magkakaiba.</span></li>
+    </ul>
+    <div class="row"><button id="go">Simulan</button></div>
+    <details class="jump"><summary>Pumili ng eksena</summary><div id="jump"></div></details>
+    <p class="keys"><span><kbd>W</kbd> lakad</span><span><kbd>A</kbd><kbd>D</kbd> lingon</span><span><kbd>Space</kbd> magpatuloy</span><span><kbd>1</kbd>–<kbd>3</kbd> pumili</span><span><kbd>M</kbd> tunog</span></p>
+      </div>
+  <svg id="art" viewBox="0 0 560 640" aria-label="Si Andi at si Nanay, magkahawak-kamay"></svg>
+</section>
+
+<section id="end" hidden></section>
+
+<script src="content/scenes.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/hands.js"></script>
+<script src="js/world.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sets.js"></script>
+<script src="js/sounds.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/senses.js"></script>
+<script src="js/pinch.js"></script>
+<script src="js/run.js"></script>
+<script src="js/boot.js"></script>
+<script async src="assets/audio/sounds.js"></script>
+</body>
+</html>
