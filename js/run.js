@@ -62,11 +62,11 @@ async function sBusina(){await walkTo(31,walkHint());const s=STORY.scenes.busina
  word(STORY.words.horn,{wx:-1.25,wy:3.1,wz:J.z,follow:1,size:80,color:MUST,life:1.3,keep:1});
  setTimeout(()=>word(STORY.words.horn2,{sx:560,sy:250,size:104,color:MUST,life:1.4,keep:1}),950);
  start('busina');tw(S,'ear',1,350);await until(()=>!J.on||J.z<V.z+1);await wait(700);
- fx('cover',1,900);await say('',s.happens[0]);fx('cover',0,400);await senses('busina');fx('cover',1,900);await lines(s.dialogue.slice(0,1));fx('cover',0,400);await lines(s.dialogue.slice(1));let back=null;
+ await say('',s.happens[0]);await senses('busina');await lines(s.dialogue);let back=null;
  await decide('busina',{
   A:async()=>{hideCap();back=await toQuiet()},Aafter:async()=>{tw(S,'ear',0,2600)},
-  B:async()=>{S.lurch=1;tw(V,'z',V.z+1.4,500)},Bafter:async()=>{tw(S,'ear',1,300);fx('cover',1,900);tw(V,'pitch',-.2,900)},
-  end:async()=>{fx('cover',0,400);if(back)await back();tw(S,'ear',0,500);await tw2(V,{yaw:0,pitch:0},400)}})}
+  B:async()=>{S.lurch=1;tw(V,'z',V.z+1.4,500)},Bafter:async()=>{tw(S,'ear',1,300);tw(V,'pitch',-.2,900)},
+  end:async()=>{if(back)await back();tw(S,'ear',0,500);await tw2(V,{yaw:0,pitch:0},400)}})}
 
 /* ---------- scene 4: Tita Baby ---------- */
 const STORE_Z=69;   // on the sidewalk in front of the store
@@ -114,9 +114,9 @@ async function sDaan(){S.amb='lakad';until(()=>V.z>139.5).then(()=>tw(CAM,'x',-3
 /* ---------- scene 8: market gate ---------- */
 async function sPalengke(){S.amb='palengke';await walkTo(212.4,walkHint());const s=STORY.scenes.palengke;
  tw2(V,{yaw:-.08,pitch:.08},900);await say('',s.happens[0]);tw2(V,{yaw:.1,pitch:0},900);await say('',s.happens[1]);
- start('palengke');hideCap();tw(S,'ear',1,400);await tw(S,'eyes',1,450);await wait(500);tw(S,'eyes',.16,900);fx('cover',1,900);await say('',s.struggle);fx('cover',0,400);await senses('palengke');await lines(s.dialogue,{garble:true});
+ start('palengke');hideCap();tw(S,'ear',1,400);await tw(S,'eyes',1,450);await wait(500);tw(S,'eyes',.16,900);await say('',s.struggle);await senses('palengke');await lines(s.dialogue,{garble:true});
  await decide('palengke',{
-  A:async()=>{hideCap();tw(S,'eyes',0,500);tw(S,'momLow',1,1300);tw(V,'yaw',-.74,1300);tw(S,'shade',1,1500);await sidestep(1.6,1300)},Aafter:async()=>{S.ambSoft=true;S.area=null;tw(S,'ear',0,2600)},
+  A:async()=>{hideCap();tw(S,'eyes',0,500);tw(S,'momLow',1,1300);tw2(V,{yaw:-.74,pitch:S.tall?-.06:V.pitch},1300);tw(S,'shade',1,1500);await sidestep(1.6,1300)},Aafter:async()=>{S.ambSoft=true;S.area=null;tw(S,'ear',0,2600)},
   B:async()=>{tw(S,'eyes',0,300);S.lurch=1;tw(V,'z',V.z+2.1,900)},Bafter:async()=>{S.lurch=.8;tw(S,'ear',1,300)},
   end:async()=>{tw(S,'eyes',0,400)}});
  /* then through the crowd, step by step, to the fish stall at the far end */
@@ -156,7 +156,7 @@ async function phonesOff(){if(!S.phones)return;S.phones=S.music=false;$('phTag')
 /* ---------- scene 5: meltdown, once per walk, after whichever choice tips the meter ---------- */
 async function meltdown(from){const m=STORY.meltdown,u=STORY.ui,A=S.amb||{daan:'jackhammer'}[from],vis=S.set;S.melted=S.melt=true;S.stress=100;mark(m.title);surge();S.chaos=true;S.chaosT=0;S.chaosAmb=A;S.amb=null;const area=S.area;S.area=null;
  tw(S,'ear',1,300);for(const k of['reach','mano','tw'])tw(S,k,0,500);tw(S,'lean',.3,800);tw2(V,{yaw:0,pitch:-.18},500);tw(CAM,'y',.6,900);
- for(const t of m.looks){tw(FX,'cover',/tainga/.test(t)?1:0,900);await say('',t)}tw(FX,'cover',0,400);
+ for(const t of m.looks)await say('',t);
  await say(from==='tita'?m.bystander.whoTita:m.bystander.who,m.bystander.line,{garble:true});hideCap();
  const ul=a=>`<ul>${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
  await card(m.vs.title,`<div class="vs"><div><h3>Tantrum</h3>${ul(m.vs.tantrum)}</div><div><h3>Meltdown</h3>${ul(m.vs.meltdown)}</div></div>`,m.vs.btn,'wide',citeHtml(m.cite));

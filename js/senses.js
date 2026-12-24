@@ -7,7 +7,7 @@
      feels   something happens to the picture itself, or to Andi's body */
 
 const SN={k:null,done:false,cues:[],i:-1,t:0,veil:0,hole:[800,450,300,200],spot:null,solo:null,scents:[],rings:[],pops:[],hx:0,hy:0,spans:[]};
-const FX={heart:0,prick:0,startle:0,tangle:0,grip:0,cheek:0,heat:0,sweat:0,press:0,feet:0,cover:0,joy:0,quest:0,wind:0,ears:0,route:0,story:0,stare:0,glare:0,shine:0,colors:0,aside:0};
+const FX={heart:0,prick:0,startle:0,tangle:0,grip:0,cheek:0,heat:0,sweat:0,press:0,feet:0,joy:0,quest:0,wind:0,ears:0,route:0,story:0,stare:0,glare:0,shine:0,colors:0,aside:0};
 const fx=(k,to=1,ms=700)=>tw(FX,k,to,ms);
 const goal=(o,k)=>{const t=tweens.find(t=>t.o===o&&t.k===k);return t?t.to:o[k]};
 /* place something at a share of the visible width, so it is also on screen on a phone */
@@ -133,7 +133,7 @@ function drawFeel(c){const t=HW(S.gt),W0=VIS[0],W1=VIS[1],mid=at(.5),wd=(W1-W0)/
  if(FX.route>.01){const e=eio(clamp(FX.route,0,1)),hx=SN.hx,q=u=>{const v=1-u;return[v*v*985+2*v*u*910+u*u*760+hx,v*v*735+2*v*u*600+u*u*490]};c.save();for(let i=0;i<7;i++){const u=i/7;if(u>e)break;const a=q(u),z=q(u+.075),s=1-u*.35;for(const[w,col]of[[34*s,INK],[22*s,MUST]]){line(c,w,col);c.beginPath();c.moveTo(...a);c.lineTo(...z);c.stroke()}}
   if(e>.9){c.globalAlpha=(e-.9)*10;for(const[w,col]of[[30,INK],[19,TERRA]]){line(c,w,col);c.beginPath();c.moveTo(705+hx,404);c.lineTo(785+hx,478);c.moveTo(785+hx,404);c.lineTo(705+hx,478);c.stroke()}}c.restore()}
  if(FX.stare>.01){const T=titaAt(),s=T.k;c.save();for(const ex of[-.35,.37])for(let i=0;i<3;i++){const u=(t*.3+i/3)%1;c.globalAlpha=FX.stare*(RM?.6:Math.sin(Math.PI*u));line(c,6,TERRA);c.beginPath();c.arc(T.x+SN.hx+ex*300*s,T.y+SN.hy-6*s,(72+u*70)*s,0,6.3);c.stroke()}c.restore()}
- if(FX.ears>.01){c.save();for(const m of[0,1])for(let i=0;i<4;i++){const u=1-(t*.45+i/4)%1,r=70+u*230;c.globalAlpha=FX.ears*(RM?.7:Math.sin(Math.PI*u));for(const[w,col]of[[13,INK],[7,TERRA]]){line(c,w,col);c.beginPath();c.arc(m?W1-70*k:W0+70*k,430,r*k,m?Math.PI-.6:-.6,m?Math.PI+.6:.6);c.stroke()}}c.restore()}
+ if(FX.ears>.01&&!thinView()){c.save();for(const m of[0,1])for(let i=0;i<4;i++){const u=1-(t*.45+i/4)%1,r=70+u*230;c.globalAlpha=FX.ears*(RM?.7:Math.sin(Math.PI*u));for(const[w,col]of[[13,INK],[7,TERRA]]){line(c,w,col);c.beginPath();c.arc(m?W1-70*k:W0+70*k,430,r*k,m?Math.PI-.6:-.6,m?Math.PI+.6:.6);c.stroke()}}c.restore()}
  if(FX.prick>.01){c.save();c.translate(mid,S.tall?300:400);for(const[a,r1,r2,n]of SART.prick){const z=1-.045*Math.sin(t*2+n*2)-.05*b,X=Math.cos(a)*wd*1.02,Y=Math.sin(a)*(S.tall?580:445);if(Y>300)continue;c.globalAlpha=FX.prick;for(const[w,col]of[[10,INK],[5.5,n?TERRA:MUST]]){line(c,w,col);c.beginPath();c.moveTo(X*r1*z,Y*r1*z);c.lineTo(X*r2,Y*r2);c.stroke()}}c.restore()}
  if(FX.startle>.01){const e=FX.startle,s=1.35-.35*eio(clamp(e*1.6,0,1)),L=[];for(let i=0;i<44;i++){const a=i/44*6.2832,r=i%2?1.12:.8-(i%3)*.05;L.push([mid+Math.cos(a)*wd*r*s,390+Math.sin(a)*400*r*s])}c.save();c.globalAlpha=Math.min(1,e*1.5);const d='M'+L.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z';c.fillStyle=MUST_L;c.fill(new Path2D('M-600 -600H2200V1600H-600Z'+d),'evenodd');line(c,6,INK);c.stroke(new Path2D(d));c.restore()}
  if(FX.tangle>.01){const e=clamp(FX.tangle,0,1);c.save();c.translate(mid,225);c.scale(k*1.05,k*1.05);c.rotate(Math.sin(t*.7)*.03);c.setLineDash([SART.tl*eio(e),SART.tl]);c.globalAlpha=Math.min(1,e*4);line(c,19,PAPER);c.stroke(SART.tangle);line(c,8,INK);c.stroke(SART.tangle);c.restore()}
@@ -227,7 +227,7 @@ const CUES={
    {t:3.2,go(){jeepBy(42)},spot:jeepSpot},{t:2.4,go(){trikeBy(4,4)},spot:trikeSpot},{t:2.4,look:{yaw:-.4,pitch:0},spot:[465,430,95,125]}]},
   hears:{cues:[
    /* one jeepney comes closer with its engine roaring and its horn on: one single animation */
-   {t:4.4,go(){jeepBy(38,true);trikeBy(4,4);motor();later(450,()=>sw(STORY.words.sense.brrm,{sx:S.tall?800:700,sy:S.tall?445:548,size:64,color:TERRA_L,life:3.2,keep:1}));
+   {t:4.4,go(){jeepBy(38,true);trikeBy(4,4);motor();later(450,()=>sw(STORY.words.sense.brrm,{sx:S.tall?800:700,sy:S.tall?345:548,size:64,color:TERRA_L,life:3.2,keep:1}));
      later(900,()=>{honk(.17,[[0,.55],[.8,.8]],-.3);S.horn=.55;tw(S,'ear',1,250);sw(STORY.words.horn,{sx:S.tall?720:500,sy:S.tall?250:300,size:92,color:MUST,life:2.9,keep:1})})},ring:{f:1,p:()=>jeepSpot().slice(0,2),r:100,w:260,c:MUST}}]},
   smells:{start(){tw(S,'ear',0,500)},cues:[{t:1.1,go(){motor();trikeBy(3)},scent:{ic:'usok',u:.2,y:480,s:1.6}},{t:.01,scent:{ic:'usok',u:.5,y:420,s:1.1,dip:90}},{t:1.8,scent:{ic:'usok',u:.8,y:470,s:1.3}}]},
   feels:{cues:[{t:1.9,go(){startle();S.lurch=.5}},{t:2.4,go(){heart(1)}},{t:3,to:{ear:1},go(){fx('ears');fx('prick',.8);ringOut()}}]}},
